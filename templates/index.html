@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InterviewPrep - Responsive Checklist</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "on-tertiary-container": "#76c7d2",
+            "surface": "#f8f9fa",
+            "background": "#f8f9fa",
+            "on-tertiary-fixed": "#001f23",
+            "on-background": "#191c1d",
+            "secondary-fixed-dim": "#b1c7f2",
+            "outline": "#727780",
+            "on-error": "#ffffff",
+            "primary-container": "#005633",
+            "on-surface-variant": "#42474f",
+            "tertiary-fixed-dim": "#82d3de",
+            "surface-container-highest": "#e1e3e4",
+            "surface-container-high": "#e7e8e9",
+            "on-secondary-fixed": "#001b3d",
+            "surface-dim": "#d9dadb",
+            "secondary": "#495f84",
+            "surface-variant": "#e1e3e4",
+            "on-primary-container": "#7bca9a",
+            "tertiary-container": "#00535b",
+            "surface-container": "#edeeef",
+            "primary-fixed-dim": "#87d7a6",
+            "secondary-container": "#bcd2fe",
+            "on-tertiary": "#ffffff",
+            "inverse-primary": "#87d7a6",
+            "surface-bright": "#f8f9fa",
+            "tertiary": "#003a40",
+            "on-error-container": "#93000a",
+            "on-surface": "#191c1d",
+            "surface-container-low": "#f3f4f5",
+            "on-primary": "#ffffff",
+            "on-primary-fixed": "#002111",
+            "on-primary-fixed-variant": "#005230",
+            "primary-fixed": "#a3f4c1",
+            "on-secondary-fixed-variant": "#31476b",
+            "secondary-fixed": "#d6e3ff",
+            "surface-container-lowest": "#ffffff",
+            "outline-variant": "#c2c7d1",
+            "primary": "#003c22",
+            "tertiary-fixed": "#9ff0fb",
+            "error-container": "#ffdad6",
+            "error": "#ba1a1a",
+            "on-secondary": "#ffffff",
+            "inverse-on-surface": "#f0f1f2",
+            "surface-tint": "#156c44",
+            "on-tertiary-fixed-variant": "#004f56",
+            "on-secondary-container": "#445a7f",
+            "inverse-surface": "#2e3132"
+          },
+          borderRadius: {
+            DEFAULT: "0.25rem",
+            lg: "0.5rem",
+            xl: "0.75rem",
+            full: "9999px"
+          },
+          fontFamily: {
+            headline: ["Manrope", "sans-serif"],
+            body: ["Plus Jakarta Sans", "sans-serif"],
+            label: ["Plus Jakarta Sans", "sans-serif"]
+          },
+          boxShadow: {
+            soft: "0 14px 40px rgba(0, 60, 34, 0.08)",
+            card: "0 10px 30px rgba(25, 28, 29, 0.06)"
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings: "FILL" 0, "wght" 500, "GRAD" 0, "opsz" 24;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(163, 244, 193, 0.35), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(188, 210, 254, 0.4), transparent 24%),
+        #f8f9fa;
+    }
+
+    h1, h2, h3, h4, .font-headline {
+      font-family: "Manrope", sans-serif;
+    }
+
+    .checklist-item-done {
+      text-decoration: line-through;
+      opacity: 0.56;
+    }
+
+    .app-shell {
+      min-height: max(100vh, 884px);
+    }
+
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Mastery State Colors */
+    .mastery-todo { border-left: 4px solid #cbd5e1; }
+    .mastery-learning { border-left: 4px solid #f59e0b; background: rgba(245, 158, 11, 0.03); }
+    .mastery-reviewing { border-left: 4px solid #3b82f6; background: rgba(59, 130, 246, 0.03); }
+    .mastery-mastered { border-left: 4px solid #10b981; background: rgba(16, 185, 129, 0.03); }
+
+    /* AI Chat Sidebar */
+    .chat-sidebar {
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .chat-sidebar.closed {
+      transform: translateX(100%);
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body class="bg-surface text-on-background font-body overflow-x-hidden">
+  <div id="app" class="app-shell"></div>
+
+  <!-- AI Chat Interface -->
+  <div id="chat-sidebar" class="chat-sidebar closed fixed right-0 top-0 z-[60] h-screen w-full max-w-md bg-white shadow-2xl border-l border-slate-200 flex flex-col">
+    <div class="p-6 border-b border-slate-100 flex items-center justify-between bg-emerald-900 text-white">
+      <div>
+        <h3 class="font-headline font-bold text-lg">Interview AI Coach</h3>
+        <p id="chat-topic" class="text-xs opacity-80 uppercase tracking-widest">Topic: Loading...</p>
+      </div>
+      <button onclick="closeChat()" class="p-2 hover:bg-white/10 rounded-full transition-colors">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    
+    <div id="chat-messages" class="flex-1 overflow-y-auto p-6 space-y-6 bg-slate-50/50">
+      <!-- Messages appear here -->
+      <div class="flex gap-3">
+        <div class="h-8 w-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
+          <span class="material-symbols-outlined text-sm">smart_toy</span>
+        </div>
+        <div class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm border border-slate-100 text-sm leading-relaxed max-w-[85%]">
+          Hello! Ready to practice? Pick a topic and I'll test your knowledge.
+        </div>
+      </div>
+    </div>
+
+    <div class="p-4 bg-white border-t border-slate-100">
+      <div class="flex gap-2">
+        <input 
+          id="chat-input"
+          type="text" 
+          placeholder="Type your answer or follow-up question..." 
+          class="flex-1 rounded-xl border-slate-200 focus:ring-emerald-500 focus:border-emerald-500 text-sm"
+          onkeypress="if(event.key==='Enter') sendMessage()"
+        />
+        <button onclick="sendMessage()" class="bg-emerald-600 text-white p-2 px-4 rounded-xl hover:bg-emerald-700 transition-colors flex items-center gap-2">
+          <span class="text-sm font-bold">Send</span>
+          <span class="material-symbols-outlined text-sm">send</span>
+        </button>
+      </div>
+      <p class="text-[10px] text-slate-400 mt-2 text-center">Powered by Gemini AI • Responses are for practice only.</p>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "intprep_responsive_state_v3";
+
+    // Mastery levels: 0 (Todo), 1 (Learning), 2 (Reviewing), 3 (Mastered)
+    const MASTERY_MAP = {
+      0: { label: "Todo", class: "mastery-todo", color: "slate" },
+      1: { label: "Learning", class: "mastery-learning", color: "amber" },
+      2: { label: "Reviewing", class: "mastery-reviewing", color: "blue" },
+      3: { label: "Mastered", class: "mastery-mastered", color: "emerald" }
+    };
+
+    const BASE_DATA = {
+      "DSA": {
+        "Arrays & Strings": [
+          "Two pointer technique",
+          "Sliding window (fixed & variable)",
+          "Prefix sum & difference arrays",
+          "Kadane's algorithm (max subarray)",
+          "Dutch national flag (3-way partition)",
+          "Rotate array / matrix",
+          "Anagram & substring problems",
+          "String hashing basics"
+        ],
+        "Linked List": [
+          "Reverse linked list (iterative & recursive)",
+          "Detect cycle (Floyd's)",
+          "Find middle node",
+          "Merge two sorted lists",
+          "Remove nth node from end",
+          "LRU Cache with doubly linked list",
+          "Merge K sorted lists"
+        ],
+        "Stack & Queue": [
+          "Monotonic stack (next greater element)",
+          "Valid parentheses",
+          "Min stack",
+          "Implement queue using stacks",
+          "Sliding window maximum (deque)",
+          "Daily temperatures"
+        ],
+        "Binary Search": [
+          "Classic binary search",
+          "Search in rotated sorted array",
+          "Find first/last occurrence",
+          "Binary search on answer (capacity, koko bananas)",
+          "Peak element",
+          "2D matrix search"
+        ],
+        "Recursion & Backtracking": [
+          "Subsets & powerset",
+          "Permutations",
+          "Combinations (nCr)",
+          "N-Queens",
+          "Sudoku solver",
+          "Word search on grid",
+          "Palindrome partitioning"
+        ],
+        "Trees": [
+          "Inorder / Preorder / Postorder (recursive & iterative)",
+          "Level order BFS",
+          "Height, diameter, balanced check",
+          "LCA (lowest common ancestor)",
+          "BST insert / search / delete",
+          "BST validate",
+          "Serialize & deserialize tree",
+          "Path sum problems",
+          "Zigzag level order"
+        ],
+        "Graphs": [
+          "BFS & DFS (adjacency list)",
+          "Cycle detection (directed & undirected)",
+          "Topological sort (Kahn's + DFS)",
+          "Dijkstra's shortest path",
+          "Bellman-Ford",
+          "Union-Find (DSU) with path compression",
+          "Flood fill / number of islands",
+          "Bipartite graph check",
+          "Minimum spanning tree (Kruskal / Prim)"
+        ],
+        "Heap / Priority Queue": [
+          "Kth largest/smallest element",
+          "Merge K sorted arrays",
+          "Top K frequent elements",
+          "Median in data stream",
+          "Task scheduler"
+        ],
+        "Dynamic Programming": [
+          "Memoization vs tabulation",
+          "0/1 Knapsack",
+          "Unbounded knapsack",
+          "Longest common subsequence",
+          "Longest increasing subsequence",
+          "Coin change (min coins & ways)",
+          "Edit distance",
+          "Partition equal subset sum",
+          "Matrix chain multiplication",
+          "DP on grids (unique paths, min path sum)",
+          "DP on trees",
+          "Bitmask DP (TSP)"
+        ],
+        "Bit Manipulation": [
+          "AND, OR, XOR, NOT, shifts",
+          "Find single number (XOR trick)",
+          "Count set bits (Brian Kernighan)",
+          "Power of 2 check",
+          "Subsets using bitmask"
+        ],
+        "Sorting": [
+          "Merge sort (implementation)",
+          "Quick sort (implementation + pivot)",
+          "Counting sort & radix sort",
+          "Sort 0s 1s 2s",
+          "Meeting rooms / interval scheduling"
+        ]
+      },
+      "FastAPI": {
+        "Fundamentals": [
+          "Path operations (GET, POST, PUT, DELETE, PATCH)",
+          "Path & query parameters",
+          "Request body with Pydantic models",
+          "Response models & status codes",
+          "Async vs sync route handlers",
+          "APIRouter for modular structure"
+        ],
+        "Pydantic": [
+          "BaseModel, Field, validators",
+          "Model inheritance",
+          "Optional fields & defaults",
+          "Custom validators (@validator, @root_validator)",
+          "Settings management (pydantic-settings, .env)"
+        ],
+        "Authentication & Security": [
+          "OAuth2 with Password Bearer",
+          "JWT creation & verification (python-jose)",
+          "Dependency injection for current user",
+          "Role-based access control",
+          "CORS middleware setup",
+          "HTTPS / trusted host middleware"
+        ],
+        "Database Integration": [
+          "SQLAlchemy async (AsyncSession)",
+          "Alembic migrations",
+          "Repository pattern",
+          "Dependency injection for DB session",
+          "Connection pooling basics"
+        ],
+        "Advanced Features": [
+          "Background tasks",
+          "WebSockets in FastAPI",
+          "File upload & streaming responses",
+          "Custom exception handlers",
+          "Middleware (logging, timing)",
+          "API versioning with prefix"
+        ],
+        "Testing & Docs": [
+          "TestClient (httpx)",
+          "Pytest fixtures for DB",
+          "Auto Swagger / ReDoc docs",
+          "OpenAPI schema customization",
+          "Dependency override in tests"
+        ]
+      },
+      "Django": {
+        "Core": [
+          "MTV pattern (Model-Template-View)",
+          "URL routing (path, re_path, include)",
+          "Class-based views vs function-based views",
+          "Django ORM (filter, exclude, annotate, aggregate)",
+          "QuerySet evaluation & lazy loading",
+          "select_related & prefetch_related",
+          "Migrations (makemigrations, migrate, squash)"
+        ],
+        "DRF": [
+          "Serializers (ModelSerializer, Serializer)",
+          "ViewSet & Router",
+          "APIView",
+          "Authentication classes (JWT, Session, Token)",
+          "Permission classes",
+          "Pagination, filtering, ordering",
+          "Throttling",
+          "Nested serializers",
+          "Custom validators in serializers"
+        ],
+        "Advanced": [
+          "Django signals",
+          "Custom middleware",
+          "Celery + Redis for async tasks",
+          "Caching (Redis, Memcached, cache_page)",
+          "Django admin customization",
+          "Custom management commands",
+          "Settings split (base, dev, prod)"
+        ]
+      },
+      "OS": {
+        "Processes & Threads": [
+          "Process vs thread vs coroutine",
+          "PCB structure",
+          "Process states & transitions",
+          "Context switching",
+          "Fork & exec",
+          "Thread models (user-level vs kernel-level)",
+          "Python GIL basics"
+        ],
+        "Scheduling": [
+          "FCFS, SJF, Round Robin, Priority",
+          "Preemptive vs non-preemptive",
+          "Gantt chart problems",
+          "Starvation & aging"
+        ],
+        "Memory Management": [
+          "Paging & page tables",
+          "Segmentation",
+          "Virtual memory & demand paging",
+          "Page replacement: FIFO, LRU, Optimal",
+          "Thrashing",
+          "Internal vs external fragmentation"
+        ],
+        "Synchronization": [
+          "Race condition",
+          "Mutex & semaphore",
+          "Monitors",
+          "Deadlock (necessary conditions)",
+          "Banker's algorithm",
+          "Peterson's solution"
+        ],
+        "File Systems": [
+          "Inode structure",
+          "File allocation methods (contiguous, linked, indexed)",
+          "Directory structure",
+          "Disk scheduling: FCFS, SSTF, SCAN, C-SCAN"
+        ]
+      },
+      "CN": {
+        "Layers": [
+          "OSI model (all 7 layers & functions)",
+          "TCP/IP model (4 layers)",
+          "PDU at each layer"
+        ],
+        "Network Layer": [
+          "IP addressing (IPv4, subnetting, CIDR)",
+          "NAT",
+          "Routing: RIP, OSPF, BGP basics",
+          "ICMP"
+        ],
+        "Transport Layer": [
+          "TCP vs UDP",
+          "TCP 3-way handshake & 4-way termination",
+          "TCP flow control (sliding window)",
+          "TCP congestion control (slow start, AIMD)",
+          "Port numbers & sockets"
+        ],
+        "Application Layer": [
+          "HTTP/HTTPS (methods, status codes, headers)",
+          "HTTP/1.1 vs HTTP/2 vs HTTP/3",
+          "DNS resolution (recursive vs iterative)",
+          "DHCP",
+          "REST vs GraphQL basics",
+          "WebSockets",
+          "SSL/TLS handshake"
+        ],
+        "Security Basics": [
+          "Symmetric vs asymmetric encryption",
+          "Public key infrastructure",
+          "Certificates & CA",
+          "Common attacks: MITM, DDoS, SQL injection, XSS, CSRF"
+        ]
+      },
+      "DBMS": {
+        "Concepts": [
+          "ACID properties",
+          "Transactions & isolation levels",
+          "Normalization: 1NF, 2NF, 3NF, BCNF",
+          "ER diagram to relational schema",
+          "Keys: primary, foreign, candidate, super",
+          "Indexing: B-tree, B+ tree, hash index",
+          "Clustered vs non-clustered index"
+        ],
+        "SQL Queries": [
+          "SELECT with WHERE, ORDER BY, LIMIT",
+          "GROUP BY + HAVING",
+          "INNER, LEFT, RIGHT, FULL OUTER JOIN",
+          "SELF JOIN",
+          "CROSS JOIN",
+          "Subqueries (correlated & non-correlated)",
+          "EXISTS & NOT EXISTS",
+          "IN, NOT IN",
+          "UNION, UNION ALL, INTERSECT, EXCEPT",
+          "Window functions: ROW_NUMBER(), RANK(), DENSE_RANK()",
+          "LEAD() & LAG()",
+          "SUM() / AVG() / COUNT() OVER (PARTITION BY)",
+          "CTEs (WITH clause)",
+          "Recursive CTEs",
+          "String functions: CONCAT, SUBSTRING, LENGTH, TRIM, UPPER, LOWER",
+          "Date functions: NOW(), DATE_DIFF(), DATE_FORMAT(), EXTRACT()",
+          "NULL handling: IS NULL, COALESCE, NULLIF",
+          "CASE WHEN THEN ELSE END",
+          "INSERT, UPDATE, DELETE",
+          "CREATE TABLE, ALTER TABLE, DROP",
+          "CREATE INDEX",
+          "Views (CREATE VIEW)",
+          "Stored procedures basics",
+          "Triggers basics",
+          "EXPLAIN / query plan analysis"
+        ],
+        "Concurrency": [
+          "Locks (shared, exclusive)",
+          "Deadlock in DB",
+          "MVCC (Multiversion Concurrency Control)",
+          "Optimistic vs pessimistic locking"
+        ]
+      }
+    };
+
+    const CATEGORY_META = {
+      "DSA": {
+        icon: "code",
+        hero: "Data Structures",
+        eyebrow: "Current Focus",
+        subtitle: "Continue your journey through foundational algorithms. Consistency compounds into problem-solving speed.",
+        desktopBlurb: "Mastering patterns first makes harder interview rounds dramatically easier. Focus on speed, recall, and clean explanations.",
+        recommendation: "Implement an LRU Cache",
+        recommendationBody: "Master HashMaps plus Doubly Linked Lists. It appears often in mid-level and senior interviews.",
+        tip: "Focus on the pattern, not just the solved example.",
+        accent: "emerald"
+      },
+      "FastAPI": {
+        icon: "bolt",
+        hero: "API Engineering",
+        eyebrow: "Current Focus",
+        subtitle: "Build clean, typed, production-friendly APIs with strong foundations in validation, auth, and async design.",
+        desktopBlurb: "Work from request modeling to deployment patterns. The goal is not just syntax, but dependable service architecture.",
+        recommendation: "Add JWT Auth Flow",
+        recommendationBody: "Practice dependency injection, token generation, role checks, and protected routes together.",
+        tip: "Treat API contracts as product interfaces. Tight schemas reduce bugs downstream.",
+        accent: "blue"
+      },
+      "Django": {
+        icon: "layers",
+        hero: "Django Systems",
+        eyebrow: "Current Focus",
+        subtitle: "Move beyond CRUD by mastering ORM behavior, class-based views, DRF, and production-grade project structure.",
+        desktopBlurb: "Strong Django candidates can explain how data access, serialization, routing, and deployment choices fit together.",
+        recommendation: "Design a DRF Module",
+        recommendationBody: "Combine serializers, viewsets, permissions, pagination, and queryset optimization in one feature.",
+        tip: "If performance matters, inspect query count before adding more abstraction.",
+        accent: "green"
+      },
+      "OS": {
+        icon: "memory",
+        hero: "Operating Systems",
+        eyebrow: "Core CS",
+        subtitle: "Strengthen process, memory, and synchronization concepts that repeatedly surface in interview theory rounds.",
+        desktopBlurb: "Interviewers usually test whether you can compare mechanisms, explain tradeoffs, and solve scheduling or paging problems.",
+        recommendation: "Compare Page Replacement",
+        recommendationBody: "Be ready to explain FIFO, LRU, and Optimal with small trace examples instead of memorized definitions.",
+        tip: "Most OS questions become easier once you track state transitions explicitly.",
+        accent: "teal"
+      },
+      "CN": {
+        icon: "lan",
+        hero: "Computer Networks",
+        eyebrow: "Core CS",
+        subtitle: "Sharpen transport, routing, and application layer concepts with protocol-level clarity and system thinking.",
+        desktopBlurb: "Networking interviews reward precision. Learn to explain packet flow, protocol tradeoffs, and failure points cleanly.",
+        recommendation: "Trace a Request Path",
+        recommendationBody: "Practice walking through DNS, TCP/TLS, HTTP, and server response flow without skipping layers.",
+        tip: "When a protocol question feels broad, anchor your answer around layers and packet flow.",
+        accent: "cyan"
+      },
+      "DBMS": {
+        icon: "database",
+        hero: "Database Systems",
+        eyebrow: "Core CS",
+        subtitle: "Blend SQL fluency with indexing, transactions, and concurrency knowledge that interviewers expect from backend candidates.",
+        desktopBlurb: "Strong DBMS prep means moving between conceptual design, query writing, and execution-plan reasoning without friction.",
+        recommendation: "Solve Join + Window SQL",
+        recommendationBody: "Pair aggregation, ranking, and indexing discussion so your SQL answers show both correctness and performance awareness.",
+        tip: "Good SQL answers explain both the query and why the database can execute it efficiently.",
+        accent: "slate"
+      }
+    };
+
+    const CATEGORY_ORDER = Object.keys(BASE_DATA);
+    const MOBILE_NAV = [
+      { label: "DSA", icon: "code", category: "DSA" },
+      { label: "FastAPI", icon: "bolt", category: "FastAPI" },
+      { label: "Django", icon: "layers", category: "Django" },
+      { label: "System", icon: "schema", category: "OS", group: ["OS", "CN", "DBMS"] }
+    ];
+
+    const RESOURCE_URLS = {
+      "DSA": {
+        "Arrays & Strings": "https://www.youtube.com/watch?v=QJ0XW8JY8v4",
+        "Linked List": "https://www.youtube.com/watch?v=Hj_rA0dhr2I",
+        "Stack & Queue": "https://www.youtube.com/watch?v=wjI1WNcIntg",
+        "Binary Search": "https://www.youtube.com/watch?v=KXJSjte_OAI",
+        "Recursion & Backtracking": "https://www.youtube.com/watch?v=Z0R2u6gd3GU",
+        "Trees": "https://www.youtube.com/watch?v=fAAZixBzIAI",
+        "Graphs": "https://www.youtube.com/watch?v=tWVWeAqZ0WU",
+        "Heap / Priority Queue": "https://www.youtube.com/watch?v=HqPJF2L5h9U",
+        "Dynamic Programming": "https://www.youtube.com/watch?v=oBt53YbR9Kk",
+        "Bit Manipulation": "https://www.youtube.com/watch?v=NLKQEOgBAnw",
+        "Sorting": "https://www.youtube.com/watch?v=kgBjXUE_Nwc",
+        "_default": "https://www.youtube.com/watch?v=8hly31xKli0"
+      },
+      "FastAPI": {
+        "Fundamentals": "https://www.youtube.com/watch?v=7t2alSnE2-I",
+        "Pydantic": "https://www.youtube.com/watch?v=5V6cKya_2GY",
+        "Authentication & Security": "https://www.youtube.com/watch?v=MWO7eD3kE4c",
+        "Database Integration": "https://www.youtube.com/watch?v=z42aSfAx4oE",
+        "Advanced Features": "https://www.youtube.com/watch?v=3DLwPcrE5mA",
+        "Testing & Docs": "https://www.youtube.com/watch?v=0sOvCWFmrtA",
+        "_default": "https://www.youtube.com/watch?v=GN6ICac3OXY"
+      },
+      "Django": {
+        "Core": "https://www.youtube.com/watch?v=rHux0gMZ3Eg",
+        "DRF": "https://www.youtube.com/watch?v=c708Nf0cHrs",
+        "Advanced": "https://www.youtube.com/watch?v=K0Q4twQd1iA",
+        "_default": "https://www.youtube.com/watch?v=UmljXZIikDc"
+      },
+      "OS": {
+        "Processes & Threads": "https://www.youtube.com/watch?v=6TbLg6Z6FgI",
+        "Scheduling": "https://www.youtube.com/watch?v=EWk6lXpJ-Rc",
+        "Memory Management": "https://www.youtube.com/watch?v=qdkx4xqD-dQ",
+        "Synchronization": "https://www.youtube.com/watch?v=Y1p3MvS2Iss",
+        "File Systems": "https://www.youtube.com/watch?v=KN8YgJnShPM",
+        "_default": "https://www.youtube.com/watch?v=vBURTt97EkA"
+      },
+      "CN": {
+        "Layers": "https://www.youtube.com/watch?v=IlE5p3XlGXU",
+        "Network Layer": "https://www.youtube.com/watch?v=QKfk7YFILws",
+        "Transport Layer": "https://www.youtube.com/watch?v=7qL5WlT4Xyg",
+        "Application Layer": "https://www.youtube.com/watch?v=Ch5nw6_3tqQ",
+        "Security Basics": "https://www.youtube.com/watch?v=krB0enBeSiE",
+        "_default": "https://www.youtube.com/watch?v=3QhU9jdQGa0"
+      },
+      "DBMS": {
+        "Concepts": "https://www.youtube.com/watch?v=wR0jg0eQsZA",
+        "SQL Queries": "https://www.youtube.com/watch?v=HXV3zeQKqGY",
+        "Concurrency": "https://www.youtube.com/watch?v=3uI8j3jXvN4",
+        "_default": "https://www.youtube.com/watch?v=ztHopE5Wnpc"
+      }
+    };
+
+    const DEFAULT_STATE = {
+      activeCategory: "DSA",
+      checked: {}, // Deprecated, but keeping for migration
+      mastery: {}, // NEW: itemId -> level (0-3)
+      search: "",
+      notes: {},
+      customTopics: {}
+    };
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function slugify(value) {
+      return String(value)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    }
+
+    function cloneDefaultState() {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneDefaultState();
+        const parsed = JSON.parse(raw);
+        // Migration: If user had old checked items, move them to 'Mastered' (level 3)
+        if (parsed.checked && !parsed.mastery) {
+          parsed.mastery = {};
+          for (let id in parsed.checked) {
+            if (parsed.checked[id]) parsed.mastery[id] = 3;
+          }
+        }
+        return { ...cloneDefaultState(), ...parsed };
+      } catch (error) {
+        return cloneDefaultState();
+      }
+    }
+
+    const state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (error) {
+        console.warn("Unable to persist app state.", error);
+      }
+    }
+
+    function getMastery(itemId) {
+      return state.mastery[itemId] || 0;
+    }
+
+    function toggleMastery(itemId) {
+      const current = getMastery(itemId);
+      const next = (current + 1) % 4;
+      state.mastery[itemId] = next;
+      saveState();
+      renderApp();
+    }
+
+    // AI Chat State
+    let currentChatTopic = "";
+    let chatHistory = [];
+
+    function openChat(topic) {
+      currentChatTopic = topic;
+      chatHistory = [];
+      document.getElementById("chat-topic").innerText = `Topic: ${topic}`;
+      document.getElementById("chat-messages").innerHTML = `
+        <div class="flex gap-3">
+          <div class="h-8 w-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 animate-pulse">
+            <span class="material-symbols-outlined text-sm">smart_toy</span>
+          </div>
+          <div class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm border border-slate-100 text-sm italic text-slate-500">
+            Waking up the AI Coach...
+          </div>
+        </div>
+      `;
+      document.getElementById("chat-sidebar").classList.remove("closed");
+      
+      // Initial greeting/question
+      sendToAI(`Hello! I'm starting practice for ${topic}. Please ask me a technical question.`);
+    }
+
+    function closeChat() {
+      document.getElementById("chat-sidebar").classList.add("closed");
+    }
+
+    function addMessage(text, isUser = false) {
+      const container = document.getElementById("chat-messages");
+      const msgDiv = document.createElement("div");
+      msgDiv.className = `flex gap-3 ${isUser ? 'flex-row-reverse' : ''}`;
+      
+      const icon = isUser 
+        ? `<div class="h-8 w-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-sm">person</span></div>`
+        : `<div class="h-8 w-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-sm">smart_toy</span></div>`;
+
+      msgDiv.innerHTML = `
+        ${icon}
+        <div class="${isUser ? 'bg-emerald-600 text-white' : 'bg-white text-slate-700'} p-4 rounded-2xl ${isUser ? 'rounded-tr-none' : 'rounded-tl-none'} shadow-sm border ${isUser ? 'border-emerald-500' : 'border-slate-100'} text-sm leading-relaxed max-w-[85%]">
+          ${isUser ? escapeHtml(text) : marked.parse(text)}
+        </div>
+      `;
+      container.appendChild(msgDiv);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById("chat-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = "";
+      addMessage(text, true);
+      await sendToAI(text);
+    }
+
+    async function sendToAI(text) {
+      try {
+        const response = await fetch("/ai/interview", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            topic: currentChatTopic,
+            message: text,
+            history: chatHistory
+          })
+        });
+
+        if (!response.ok) throw new Error("Server error");
+        
+        const data = await response.json();
+        // Remove loading state if it was there
+        if (chatHistory.length === 0) {
+          document.getElementById("chat-messages").innerHTML = "";
+        }
+        
+        addMessage(data.response);
+        chatHistory.push({ role: "user", content: text });
+        chatHistory.push({ role: "assistant", content: data.response });
+      } catch (err) {
+        addMessage("Oops! I couldn't reach the AI server. Make sure you've set your GEMINI_API_KEY in the .env file and started the server.");
+      }
+    }
+
+    function startRandomQuiz() {
+      const masteredItems = getAllItems().filter(item => getMastery(item.id) > 0);
+      if (masteredItems.length === 0) {
+        alert("Mark at least one topic as 'Learning' or 'Mastered' to start a quiz!");
+        return;
+      }
+      const randomItem = masteredItems[Math.floor(Math.random() * masteredItems.length)];
+      openChat(randomItem.text);
+    }
+
+    function renderMobileItem(category, section, item) {
+      const level = getMastery(item.id);
+      const mData = MASTERY_MAP[level];
+      const difficulty = inferDifficulty(item.text, section);
+      const tag = inferTag(section, item.text);
+      
+      return `
+        <div class="group flex flex-col gap-3 rounded-xl border border-outline-variant/10 bg-surface-container-lowest p-4 shadow-[0_4px_12px_rgba(25,28,29,0.02)] transition-all ${mData.class}">
+          <div class="flex items-center gap-4">
+            <button
+              type="button"
+              data-toggle-mastery="${escapeHtml(item.id)}"
+              class="relative flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md border-2 border-${mData.color}-500 bg-${mData.color}-50 text-${mData.color}-700"
+            >
+              <span class="text-[10px] font-black">${level}</span>
+            </button>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-semibold text-on-surface ${level === 3 ? "checklist-item-done" : ""}">${escapeHtml(item.text)}</p>
+              <p class="mt-1 text-[11px] font-bold uppercase tracking-tighter text-secondary/60">${difficulty} • ${escapeHtml(tag)}</p>
+            </div>
+            <button onclick="openChat('${escapeHtml(item.text)}')" class="text-emerald-600 p-1 hover:bg-emerald-50 rounded-full">
+              <span class="material-symbols-outlined text-lg">psychology</span>
+            </button>
+          </div>
+          <div class="flex justify-between items-center pl-10 border-t border-slate-50 pt-2">
+             <span class="text-[10px] font-bold uppercase tracking-widest text-${mData.color}-600">${mData.label}</span>
+             ${item.custom ? `
+                <button type="button" data-delete-id="${escapeHtml(item.id)}" data-category-name="${escapeHtml(category)}" data-section-name="${escapeHtml(section)}" class="text-red-400"><span class="material-symbols-outlined text-sm">delete</span></button>
+             ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDesktopItem(category, section, item) {
+      const level = getMastery(item.id);
+      const mData = MASTERY_MAP[level];
+      const difficulty = inferDifficulty(item.text, section);
+      const tag = inferTag(section, item.text);
+      const difficultyClass = difficulty === "Hard" ? "bg-rose-100 text-rose-800" : difficulty === "Medium" ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800";
+
+      return `
+        <div class="group flex items-center justify-between rounded-xl bg-surface p-4 transition-all hover:bg-white border-l-4 ${mData.class}">
+          <div class="flex min-w-0 items-center gap-4">
+            <button
+              type="button"
+              data-toggle-mastery="${escapeHtml(item.id)}"
+              class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border-2 border-${mData.color}-200 bg-${mData.color}-50 text-${mData.color}-700 hover:scale-110 transition-transform"
+              title="Click to cycle: Todo -> Learning -> Reviewing -> Mastered"
+            >
+              <span class="text-xs font-black">${level}</span>
+            </button>
+            <div class="min-w-0">
+              <p class="truncate text-sm font-semibold text-slate-700 ${level === 3 ? "checklist-item-done" : ""}">${escapeHtml(item.text)}</p>
+              <div class="flex gap-2 items-center mt-1">
+                <span class="text-[10px] font-semibold uppercase tracking-widest text-slate-400">${escapeHtml(tag)}</span>
+                <span class="h-1 w-1 rounded-full bg-slate-200"></span>
+                <span class="text-[10px] font-bold uppercase text-${mData.color}-600">${mData.label}</span>
+              </div>
+            </div>
+          </div>
+          <div class="ml-4 flex items-center gap-2">
+            <button onclick="openChat('${escapeHtml(item.text)}')" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors">
+              <span class="material-symbols-outlined text-sm">psychology</span>
+              <span class="text-[10px] font-bold uppercase">Mock</span>
+            </button>
+            <span class="rounded px-2 py-0.5 text-[10px] font-bold uppercase ${difficultyClass}">${difficulty}</span>
+            ${item.custom ? `
+              <button type="button" data-delete-id="${escapeHtml(item.id)}" data-category-name="${escapeHtml(category)}" data-section-name="${escapeHtml(section)}" class="p-1 text-slate-300 hover:text-red-500">
+                <span class="material-symbols-outlined text-sm">delete</span>
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSectionsForMobile(category, visibleSections) {
+      const entries = Object.entries(visibleSections);
+      if (!entries.length) {
+        return `
+          <div class="rounded-2xl border border-dashed border-outline-variant/40 bg-white/70 p-6 text-center text-sm text-on-surface-variant">
+            No topics match "${escapeHtml(state.search)}". Clear the search or add a custom topic.
+          </div>
+        `;
+      }
+
+      return entries.map(([section, items]) => {
+        const stats = getSectionStats(items);
+        return `
+          <section class="space-y-4">
+            <div class="mb-2 flex items-center justify-between gap-3">
+              <h4 class="px-2 font-headline text-lg font-bold text-on-background">${escapeHtml(section)}</h4>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  data-add-topic="${escapeHtml(section)}"
+                  class="rounded-full bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-primary shadow-sm transition-transform active:scale-95"
+                >
+                  Add
+                </button>
+                <span class="rounded-md bg-secondary/10 px-2 py-1 text-xs font-semibold text-secondary-fixed-dim">${stats.percent}% Done</span>
+              </div>
+            </div>
+            <div class="space-y-3">
+              ${items.map((item) => renderMobileItem(category, section, item)).join("")}
+            </div>
+          </section>
+        `;
+      }).join("");
+    }
+
+    function renderSectionsForDesktop(category, visibleSections) {
+      const entries = Object.entries(visibleSections);
+      if (!entries.length) {
+        return `
+          <div class="rounded-[2rem] bg-surface-container-lowest p-8 shadow-sm">
+            <div class="rounded-2xl border border-dashed border-outline-variant/40 bg-white/60 p-8 text-center text-sm text-on-surface-variant">
+              No topics match "${escapeHtml(state.search)}". Clear the filter or add a custom topic.
+            </div>
+          </div>
+        `;
+      }
+
+      return entries.map(([section, items]) => {
+        return `
+          <div class="rounded-[2rem] bg-surface-container-lowest p-8 shadow-sm">
+            <div class="mb-8 flex items-center justify-between gap-4">
+              <div>
+                <h3 class="text-2xl font-bold tracking-tight text-primary">${escapeHtml(section)}</h3>
+                <p class="text-sm text-on-surface-variant">Track mastery topic by topic and save changes directly in this browser.</p>
+              </div>
+              <button
+                type="button"
+                data-add-topic="${escapeHtml(section)}"
+                class="rounded-full bg-primary px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-white transition-transform hover:scale-105 active:scale-95"
+              >
+                Add Topic
+              </button>
+            </div>
+            <div class="space-y-3">
+              ${items.map((item) => renderDesktopItem(category, section, item)).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function ensureValidCategory() {
+      if (!CATEGORY_ORDER.includes(state.activeCategory)) {
+        state.activeCategory = CATEGORY_ORDER[0];
+      }
+    }
+
+    function getMeta(category) {
+      return CATEGORY_META[category] || CATEGORY_META["DSA"];
+    }
+
+    function getAllItems() {
+      const items = [];
+      for (const category of CATEGORY_ORDER) {
+        const sections = BASE_DATA[category] || {};
+        for (const section of Object.keys(sections)) {
+          for (const text of sections[section]) {
+            const id = `${slugify(category)}-${slugify(section)}-${slugify(text)}`;
+            items.push({ id, text, category, section });
+          }
+        }
+        const custom = state.customTopics?.[category] || {};
+        for (const section of Object.keys(custom)) {
+          for (const item of custom[section]) {
+            items.push({ id: item.id, text: item.text, category, section, custom: true });
+          }
+        }
+      }
+      return items;
+    }
+
+    function getItemsForCategory(category) {
+      const result = {};
+      const base = BASE_DATA[category] || {};
+      for (const section of Object.keys(base)) {
+        result[section] = base[section].map(text => ({
+          id: `${slugify(category)}-${slugify(section)}-${slugify(text)}`,
+          text
+        }));
+      }
+      const custom = state.customTopics?.[category] || {};
+      for (const section of Object.keys(custom)) {
+        result[section] = result[section] || [];
+        for (const item of custom[section]) {
+          result[section].push({ id: item.id, text: item.text, custom: true });
+        }
+      }
+      return result;
+    }
+
+    function getVisibleSections(category) {
+      const all = getItemsForCategory(category);
+      if (!state.search) return all;
+      const q = state.search.toLowerCase();
+      const filtered = {};
+      for (const [section, items] of Object.entries(all)) {
+        const matched = items.filter(item =>
+          item.text.toLowerCase().includes(q) || section.toLowerCase().includes(q)
+        );
+        if (matched.length) filtered[section] = matched;
+      }
+      return filtered;
+    }
+
+    function getOverallStats() {
+      const items = getAllItems();
+      const total = items.length;
+      const done = items.filter(item => getMastery(item.id) === 3).length;
+      const percent = total ? Math.round((done / total) * 100) : 0;
+      return { total, done, percent };
+    }
+
+    function getCategoryStats(category) {
+      const sections = getItemsForCategory(category);
+      let total = 0, done = 0;
+      for (const items of Object.values(sections)) {
+        total += items.length;
+        done += items.filter(item => getMastery(item.id) === 3).length;
+      }
+      const percent = total ? Math.round((done / total) * 100) : 0;
+      return { total, done, percent };
+    }
+
+    function getSectionStats(items) {
+      const total = items.length;
+      const done = items.filter(item => getMastery(item.id) === 3).length;
+      const percent = total ? Math.round((done / total) * 100) : 0;
+      return { total, done, percent };
+    }
+
+    function getSectionChips(category) {
+      const sections = getItemsForCategory(category);
+      return Object.entries(sections).map(([section, items]) => {
+        const stats = getSectionStats(items);
+        return { section, done: stats.done, total: stats.total };
+      });
+    }
+
+    function getRecommendedItem(category) {
+      const sections = getItemsForCategory(category);
+      for (const [section, items] of Object.entries(sections)) {
+        for (const item of items) {
+          if (getMastery(item.id) === 0) {
+            return { ...item, section };
+          }
+        }
+      }
+      return null;
+    }
+
+    function getStreakHeights(categoryPercent) {
+      // Simulate a 7-day streak bar chart based on category progress
+      const base = Math.max(10, categoryPercent);
+      return [
+        Math.min(100, Math.round(base * 0.5 + Math.random() * 10)),
+        Math.min(100, Math.round(base * 0.6 + Math.random() * 10)),
+        Math.min(100, Math.round(base * 0.7 + Math.random() * 10)),
+        Math.min(100, Math.round(base * 0.8 + Math.random() * 10)),
+        Math.min(100, Math.round(base * 1.0)),
+        Math.min(100, Math.round(base * 0.4 + Math.random() * 10)),
+        Math.min(100, Math.round(base * 0.3 + Math.random() * 10))
+      ];
+    }
+
+    function inferDifficulty(text, section) {
+      const hard = ["dynamic programming", "dp", "graph", "backtracking", "segment tree", "trie", "bitmask", "matrix chain", "serialize", "lru", "median", "mst", "bellman", "dijkstra", "kruskal", "prim", "topological", "union-find", "dsu", "mvcc", "recursive cte", "window function", "banker", "thrashing", "deadlock"];
+      const easy = ["two pointer", "sliding window", "prefix", "binary search", "stack", "queue", "linked list", "reverse", "cycle", "valid parentheses", "select", "insert", "update", "delete", "create", "basic", "simple", "intro", "fundamentals", "path operation", "get", "post"];
+      const t = text.toLowerCase();
+      if (hard.some(k => t.includes(k))) return "Hard";
+      if (easy.some(k => t.includes(k))) return "Easy";
+      return "Medium";
+    }
+
+    function inferTag(section, text) {
+      const tagMap = {
+        "Arrays & Strings": "Array",
+        "Linked List": "LinkedList",
+        "Stack & Queue": "Stack",
+        "Binary Search": "BinSearch",
+        "Recursion & Backtracking": "Backtrack",
+        "Trees": "Tree",
+        "Graphs": "Graph",
+        "Heap / Priority Queue": "Heap",
+        "Dynamic Programming": "DP",
+        "Bit Manipulation": "Bits",
+        "Sorting": "Sort",
+        "Fundamentals": "Core",
+        "Pydantic": "Schema",
+        "Authentication & Security": "Auth",
+        "Database Integration": "DB",
+        "Advanced Features": "Advanced",
+        "Testing & Docs": "Testing",
+        "Core": "Core",
+        "DRF": "DRF",
+        "Advanced": "Advanced",
+        "Processes & Threads": "Process",
+        "Scheduling": "Schedule",
+        "Memory Management": "Memory",
+        "Synchronization": "Sync",
+        "File Systems": "FS",
+        "Layers": "Layers",
+        "Network Layer": "Network",
+        "Transport Layer": "Transport",
+        "Application Layer": "AppLayer",
+        "Security Basics": "Security",
+        "Concepts": "Concept",
+        "SQL Queries": "SQL",
+        "Concurrency": "Concurrency"
+      };
+      return tagMap[section] || section.split(" ")[0];
+    }
+
+    function renderCategoryChips() {
+      return CATEGORY_ORDER.map(cat => {
+        const stats = getCategoryStats(cat);
+        const isActive = cat === state.activeCategory;
+        return `
+          <button
+            type="button"
+            data-category="${escapeHtml(cat)}"
+            class="flex-shrink-0 rounded-full px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] transition-all ${isActive ? "bg-primary text-white shadow-md" : "bg-white/80 text-on-surface-variant border border-outline-variant/20"}"
+          >
+            ${escapeHtml(cat)} <span class="opacity-70">${stats.percent}%</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderSidebar() {
+      return CATEGORY_ORDER.map(cat => {
+        const stats = getCategoryStats(cat);
+        const isActive = cat === state.activeCategory;
+        const meta = getMeta(cat);
+        return `
+          <button
+            type="button"
+            data-category="${escapeHtml(cat)}"
+            class="group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-all ${isActive ? "bg-primary text-white shadow-md" : "text-slate-600 hover:bg-slate-100"}"
+          >
+            <span class="material-symbols-outlined text-sm">${meta.icon}</span>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-semibold truncate">${escapeHtml(cat)}</p>
+              <div class="mt-1 h-1 w-full overflow-hidden rounded-full ${isActive ? "bg-white/30" : "bg-slate-200"}">
+                <div class="h-full rounded-full ${isActive ? "bg-white" : "bg-primary"}" style="width:${stats.percent}%;"></div>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold ${isActive ? "text-white/80" : "text-slate-400"}">${stats.percent}%</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderMobileNav() {
+      return MOBILE_NAV.map(nav => {
+        const isActive = nav.group
+          ? nav.group.includes(state.activeCategory)
+          : state.activeCategory === nav.category;
+        return `
+          <button
+            type="button"
+            data-category="${escapeHtml(nav.category)}"
+            class="flex flex-col items-center gap-1 px-3 py-1 transition-all ${isActive ? "text-primary" : "text-slate-400"}"
+          >
+            <span class="material-symbols-outlined text-xl">${nav.icon}</span>
+            <span class="text-[10px] font-bold uppercase tracking-[0.15em]">${escapeHtml(nav.label)}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderApp() {
+      ensureValidCategory();
+
+      const app = document.getElementById("app");
+      const preservedFocus = document.activeElement?.dataset?.focusKey || "";
+      const selectionStart = typeof document.activeElement?.selectionStart === "number" ? document.activeElement.selectionStart : null;
+      const selectionEnd = typeof document.activeElement?.selectionEnd === "number" ? document.activeElement.selectionEnd : null;
+
+      const activeCategory = state.activeCategory;
+      const meta = getMeta(activeCategory);
+      const overall = getOverallStats();
+      const categoryStats = getCategoryStats(activeCategory);
+      const sectionChips = getSectionChips(activeCategory);
+      const visibleSections = getVisibleSections(activeCategory);
+      const recommended = getRecommendedItem(activeCategory);
+      const noteValue = state.notes[activeCategory] || "";
+      const streakHeights = getStreakHeights(categoryStats.percent);
+
+      app.innerHTML = `
+        <div class="lg:hidden">
+          <header class="fixed top-0 z-50 w-full bg-white/85 backdrop-blur-md shadow-sm">
+            <div class="flex h-16 items-center justify-between px-6">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-emerald-900">${meta.icon}</span>
+                <div>
+                  <h1 class="font-headline text-xl font-bold tracking-tight text-emerald-900">InterviewPrep</h1>
+                  <p class="text-[10px] font-bold uppercase tracking-[0.22em] text-slate-400">${escapeHtml(activeCategory)}</p>
+                </div>
+              </div>
+              <button onclick="startRandomQuiz()" class="bg-emerald-100 text-emerald-700 p-2 rounded-xl transition-transform active:scale-90">
+                <span class="material-symbols-outlined">shuffle</span>
+              </button>
+            </div>
+            <div class="h-1.5 w-full overflow-hidden bg-surface-container-highest">
+              <div class="h-full bg-gradient-to-r from-primary to-primary-container" style="width:${overall.percent}%;"></div>
+            </div>
+            <div class="flex items-center justify-between bg-surface-container-low px-6 py-1">
+              <span class="font-label text-[10px] font-bold uppercase tracking-widest text-secondary">Overall Mastery</span>
+              <span class="font-label text-[10px] font-bold text-primary">${overall.done} / ${overall.total} completed</span>
+            </div>
+          </header>
+
+          <main class="mx-auto max-w-2xl space-y-8 px-4 pb-32 pt-28">
+            <section class="relative border-l-4 border-primary-fixed-dim py-4 pl-4">
+              <h2 class="mb-2 font-headline text-3xl font-extrabold leading-tight text-primary">Focus Session:<br />${escapeHtml(meta.hero)}</h2>
+              <p class="max-w-[85%] text-sm text-secondary">${escapeHtml(meta.subtitle)}</p>
+            </section>
+
+            <div class="hide-scrollbar flex gap-3 overflow-x-auto pb-1">
+              ${renderCategoryChips()}
+            </div>
+
+            <div class="rounded-2xl bg-white/80 p-4 shadow-card">
+              <label class="mb-2 block text-[10px] font-bold uppercase tracking-[0.22em] text-slate-400">Search Topics</label>
+              <div class="relative">
+                <input
+                  type="text"
+                  value="${escapeHtml(state.search)}"
+                  data-search-input="true"
+                  data-focus-key="search"
+                  class="w-full rounded-2xl border-none bg-slate-100 px-4 py-3 pr-12 text-sm text-slate-700 placeholder:text-slate-400 focus:ring-2 focus:ring-emerald-500"
+                  placeholder="Search topics, patterns, or sections"
+                />
+                <span class="material-symbols-outlined absolute right-4 top-3 text-slate-400">search</span>
+              </div>
+            </div>
+
+            <div class="relative overflow-hidden rounded-xl bg-secondary-container p-6 shadow-sm">
+              <div class="relative z-10">
+                <span class="mb-4 inline-block rounded-full bg-primary px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-white">Priority</span>
+                <h3 class="mb-2 font-headline text-2xl font-bold text-on-secondary-container">${escapeHtml(recommended?.text || meta.recommendation)}</h3>
+                <p class="mb-4 text-sm text-on-secondary-container/80">${escapeHtml(recommended ? `Next up in ${recommended.section}.` : meta.recommendationBody)}</p>
+                <button type="button" data-attempt-item="${escapeHtml(recommended?.text || meta.recommendation)}" class="rounded-xl bg-gradient-to-br from-primary to-primary-container px-6 py-2.5 text-sm font-bold text-white shadow-md transition-transform active:scale-95">ATTEMPT NOW</button>
+              </div>
+              <div class="absolute -bottom-8 -right-8 opacity-10">
+                <span class="material-symbols-outlined text-[120px]">${meta.icon}</span>
+              </div>
+            </div>
+
+            ${renderSectionsForMobile(activeCategory, visibleSections)}
+
+            <div class="overflow-hidden rounded-2xl shadow-sm">
+              <div class="relative h-32 w-full bg-[radial-gradient(circle_at_top_left,_rgba(163,244,193,0.95),_rgba(0,83,91,0.92))]">
+                <div class="absolute inset-0 bg-primary/30"></div>
+                <div class="absolute inset-0 flex flex-col justify-end p-4">
+                  <span class="text-[10px] font-bold uppercase tracking-widest text-primary-fixed">Learning Tip</span>
+                  <p class="font-headline text-lg font-bold leading-tight text-white">${escapeHtml(meta.tip)}</p>
+                </div>
+              </div>
+            </div>
+
+            <section class="rounded-2xl bg-white/85 p-5 shadow-card">
+              <div class="mb-3 flex items-center justify-between">
+                <div>
+                  <p class="text-[10px] font-bold uppercase tracking-[0.22em] text-slate-400">Quick Notes</p>
+                  <p class="text-sm font-semibold text-primary">Saved in this browser</p>
+                </div>
+                <span class="rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-700">Local</span>
+              </div>
+              <textarea
+                data-notes-input="true"
+                data-focus-key="notes"
+                rows="5"
+                class="w-full rounded-2xl border-none bg-slate-100 p-4 text-sm text-slate-700 placeholder:text-slate-400 focus:ring-2 focus:ring-emerald-500"
+                placeholder="Write reminders, formulas, tricky edge cases, or links you want to revisit..."
+              >${escapeHtml(noteValue)}</textarea>
+            </section>
+          </main>
+
+          <nav class="fixed bottom-0 left-0 z-50 flex w-full items-center justify-around rounded-t-3xl border-t border-slate-100 bg-white/90 px-4 pb-8 pt-3 backdrop-blur-xl shadow-[0_-8px_24px_rgba(0,0,0,0.04)]">
+            ${renderMobileNav()}
+          </nav>
+        </div>
+
+        <div class="hidden lg:block">
+          <aside class="fixed left-0 top-0 z-40 flex h-screen w-64 flex-col gap-2 border-r border-slate-200/50 bg-slate-50/95 p-4 backdrop-blur-md">
+            <div class="mb-8 px-2 pt-4">
+              <h1 class="text-lg font-black text-emerald-900">InterviewPrep</h1>
+              <p class="mt-1 text-xs uppercase tracking-widest text-slate-500">Interview Path</p>
+            </div>
+            <nav class="flex flex-1 flex-col gap-1">
+              <div class="mb-2 px-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">Categories</div>
+              ${renderSidebar()}
+            </nav>
+            <div class="mt-auto flex flex-col gap-2">
+              <button type="button" onclick="startRandomQuiz()" class="w-full flex items-center justify-center gap-2 rounded-xl bg-slate-900 py-3 text-sm font-bold text-white transition-all hover:bg-slate-800 active:scale-95 shadow-lg shadow-slate-200">
+                <span class="material-symbols-outlined text-sm">shuffle</span>
+                <span>Random Topic Quiz</span>
+              </button>
+              <div class="rounded-xl bg-emerald-900 p-4 text-white">
+                <p class="mb-2 text-xs opacity-80">State is saved locally in this browser.</p>
+                <button type="button" data-scroll-to-top="true" class="w-full rounded-lg bg-emerald-500 py-2 text-xs font-bold text-emerald-950 transition-colors hover:bg-emerald-400">Start Practice</button>
+              </div>
+            </div>
+          </aside>
+
+          <main class="ml-64 min-h-screen">
+            <header class="sticky top-0 z-50 flex w-full items-center justify-between bg-white/80 px-8 py-3 backdrop-blur-md shadow-sm">
+              <div class="flex items-center gap-4">
+                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-secondary-container text-primary">
+                  <span class="material-symbols-outlined">${meta.icon}</span>
+                </div>
+                <div>
+                  <span class="text-sm font-medium tracking-tight text-slate-500">${escapeHtml(meta.eyebrow)}</span>
+                  <span class="ml-1 text-sm font-bold text-emerald-900">${escapeHtml(activeCategory)}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-4">
+                <div class="relative">
+                  <input
+                    type="text"
+                    value="${escapeHtml(state.search)}"
+                    data-search-input="true"
+                    data-focus-key="search"
+                    class="w-72 rounded-full border-none bg-slate-100 px-5 py-2 text-sm focus:ring-2 focus:ring-emerald-500"
+                    placeholder="Search topics..."
+                  />
+                  <span class="material-symbols-outlined absolute right-4 top-2 text-slate-400">search</span>
+                </div>
+                <div class="rounded-full bg-emerald-50 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">${overall.percent}% overall</div>
+              </div>
+            </header>
+
+            <div class="mx-auto max-w-6xl p-8">
+              <section class="relative mb-12">
+                <div class="grid grid-cols-12 items-end gap-8">
+                  <div class="col-span-12 md:col-span-8">
+                    <span class="mb-4 block text-xs font-bold uppercase tracking-[0.2em] text-tertiary-container">${escapeHtml(meta.eyebrow)}</span>
+                    <h2 class="mb-6 text-5xl font-extrabold tracking-tighter text-primary leading-[1.1]">Focus Session:<br /><span class="text-secondary">${escapeHtml(meta.hero)}</span></h2>
+                    <p class="max-w-lg leading-relaxed text-on-surface-variant">${escapeHtml(meta.desktopBlurb)}</p>
+                  </div>
+                  <div class="col-span-12 md:col-span-4">
+                    <div class="rounded-2xl border border-outline-variant/10 bg-surface-container-low p-6">
+                      <div class="mb-2 flex items-center justify-between">
+                        <span class="text-sm font-bold">Overall Mastery</span>
+                        <span class="text-sm font-bold text-primary">${overall.done}/${overall.total}</span>
+                      </div>
+                      <div class="h-3 w-full overflow-hidden rounded-full bg-surface-container-highest">
+                        <div class="h-full bg-gradient-to-r from-primary to-primary-container" style="width:${overall.percent}%;"></div>
+                      </div>
+                      <p class="mt-3 flex items-center gap-1 text-[10px] text-slate-500">
+                        <span class="material-symbols-outlined text-[12px] text-emerald-500">trending_up</span>
+                        ${categoryStats.done} of ${categoryStats.total} topics completed in ${escapeHtml(activeCategory)}.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <div class="hide-scrollbar mb-10 flex gap-3 overflow-x-auto pb-2">
+                ${sectionChips.map((chip, index) => `
+                  <span class="${index === 0 ? "bg-tertiary-container text-on-tertiary-container" : "bg-surface-container-high text-on-surface-variant"} whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-bold">
+                    ${escapeHtml(chip.section)}: ${chip.done}/${chip.total}
+                  </span>
+                `).join("")}
+              </div>
+
+              <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
+                <div class="flex flex-col gap-8 lg:col-span-2">
+                  ${renderSectionsForDesktop(activeCategory, visibleSections)}
+                </div>
+
+                <div class="flex flex-col gap-8">
+                  <div class="group relative overflow-hidden rounded-[2rem] bg-secondary-container p-8 text-on-secondary-container">
+                    <div class="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10 blur-3xl transition-all duration-700 group-hover:bg-white/20"></div>
+                    <h4 class="mb-6 text-xs font-bold uppercase tracking-widest opacity-70">Recommended Next</h4>
+                    <p class="mb-6 text-3xl font-headline font-bold leading-tight">${escapeHtml(recommended?.text || meta.recommendation)}</p>
+                    <p class="mb-8 text-sm leading-relaxed opacity-90">${escapeHtml(recommended ? `Continue with ${recommended.section} and push category completion forward.` : meta.recommendationBody)}</p>
+                    <button type="button" data-attempt-item="${escapeHtml(recommended?.text || meta.recommendation)}" class="flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-xs font-bold uppercase tracking-widest text-white shadow-lg shadow-primary/20 transition-all hover:scale-105 active:scale-95">
+                      Attempt Now
+                      <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                    </button>
+                  </div>
+
+                  <div class="rounded-[2rem] bg-surface-container-high p-8">
+                    <h4 class="mb-6 text-sm font-bold">Learning Streak</h4>
+                    <div class="flex h-32 items-end justify-between gap-1 px-2">
+                      ${streakHeights.map((height, index) => `
+                        <div class="w-full rounded-t-lg ${index === 4 ? "bg-primary shadow-lg shadow-primary/10" : "bg-primary-fixed-dim/30"}" style="height:${height}%;"></div>
+                      `).join("")}
+                    </div>
+                    <div class="mt-4 flex justify-between text-[10px] font-bold uppercase tracking-tighter text-slate-400">
+                      <span>Mon</span>
+                      <span>Tue</span>
+                      <span>Wed</span>
+                      <span>Thu</span>
+                      <span class="text-primary">Fri</span>
+                      <span>Sat</span>
+                      <span>Sun</span>
+                    </div>
+                  </div>
+
+                  <div class="rounded-[2rem] border border-tertiary-container/20 bg-tertiary/5 p-6">
+                    <div class="mb-4 flex items-center gap-3">
+                      <span class="material-symbols-outlined text-tertiary-container">lightbulb</span>
+                      <h4 class="text-xs font-bold uppercase tracking-wider text-tertiary-container">Expert Tip</h4>
+                    </div>
+                    <p class="text-xs italic leading-relaxed text-on-surface-variant">"${escapeHtml(meta.tip)}"</p>
+                  </div>
+
+                  <div class="rounded-[2rem] bg-white/85 p-6 shadow-card">
+                    <div class="mb-4 flex items-center justify-between">
+                      <div>
+                        <h4 class="text-sm font-bold text-primary">Quick Notes</h4>
+                        <p class="text-xs text-slate-500">Persisted with localStorage in this browser.</p>
+                      </div>
+                      <span class="rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-700">Stored</span>
+                    </div>
+                    <textarea
+                      data-notes-input="true"
+                      data-focus-key="notes"
+                      rows="7"
+                      class="w-full rounded-2xl border-none bg-slate-100 p-4 text-sm text-slate-700 placeholder:text-slate-400 focus:ring-2 focus:ring-emerald-500"
+                      placeholder="Capture revision notes, gotchas, SQL snippets, edge cases, or interview reminders..."
+                    >${escapeHtml(noteValue)}</textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" data-scroll-to-top="true" class="fixed bottom-10 right-10 z-50 flex h-16 items-center gap-3 rounded-full bg-gradient-to-br from-primary to-primary-container px-8 text-white shadow-[0_12px_32px_rgba(0,60,34,0.3)] transition-all hover:scale-105 active:scale-95">
+              <span class="material-symbols-outlined">play_circle</span>
+              <span class="text-sm font-bold uppercase tracking-widest">Start Study Session</span>
+            </button>
+          </main>
+        </div>
+      `;
+
+      if (preservedFocus) {
+        const focusTarget = app.querySelector(`[data-focus-key="${preservedFocus}"]`);
+        if (focusTarget) {
+          focusTarget.focus();
+          if (selectionStart !== null && selectionEnd !== null && typeof focusTarget.setSelectionRange === "function") {
+            focusTarget.setSelectionRange(selectionStart, selectionEnd);
+          }
+        }
+      }
+    }
+
+    function addCustomTopic(category, section) {
+      const topic = window.prompt(`Add a topic to ${section}`);
+      if (!topic) return;
+      const trimmed = topic.trim();
+      if (!trimmed) return;
+      state.customTopics[category] = state.customTopics[category] || {};
+      state.customTopics[category][section] = state.customTopics[category][section] || [];
+      state.customTopics[category][section].push({
+        id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        text: trimmed
+      });
+      saveState();
+      renderApp();
+    }
+
+    function deleteCustomTopic(category, section, itemId) {
+      const existing = state.customTopics?.[category]?.[section];
+      if (!existing) return;
+      state.customTopics[category][section] = existing.filter((item) => item.id !== itemId);
+      delete state.mastery[itemId];
+      saveState();
+      renderApp();
+    }
+
+    document.getElementById("app").addEventListener("click", (event) => {
+      const deleteButton = event.target.closest("[data-delete-id]");
+      if (deleteButton) {
+        deleteCustomTopic(
+          deleteButton.dataset.categoryName,
+          deleteButton.dataset.sectionName,
+          deleteButton.dataset.deleteId
+        );
+        return;
+      }
+
+      const addButton = event.target.closest("[data-add-topic]");
+      if (addButton) {
+        addCustomTopic(state.activeCategory, addButton.dataset.addTopic);
+        return;
+      }
+
+      const categoryButton = event.target.closest("[data-category]");
+      if (categoryButton) {
+        state.activeCategory = categoryButton.dataset.category;
+        saveState();
+        renderApp();
+        return;
+      }
+
+      const masteryToggle = event.target.closest("[data-toggle-mastery]");
+      if (masteryToggle) {
+        toggleMastery(masteryToggle.dataset.toggleMastery);
+        return;
+      }
+
+      const toggleButton = event.target.closest("[data-toggle-id]");
+      if (toggleButton) {
+        // Fallback for any old elements still using this
+        toggleMastery(toggleButton.dataset.toggleId);
+        return;
+      }
+
+      const scrollButton = event.target.closest("[data-scroll-to-top]");
+      if (scrollButton) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      const resourceButton = event.target.closest("[data-resource-item]");
+      if (resourceButton) {
+        const itemText = resourceButton.dataset.resourceItem;
+        const searchQuery = encodeURIComponent(itemText);
+        window.open(`https://www.youtube.com/results?search_query=${searchQuery}`, "_blank");
+        return;
+      }
+
+      const attemptButton = event.target.closest("[data-attempt-item]");
+      if (attemptButton) {
+        const itemText = attemptButton.dataset.attemptItem;
+        const category = state.activeCategory;
+        let url = "";
+        
+        if (category === "DSA") {
+          url = `https://leetcode.com/problemset/all/?search=${encodeURIComponent(itemText)}`;
+        } else if (["OS", "CN", "DBMS"].includes(category)) {
+          url = `https://www.geeksforgeeks.org/explore?page=1&sortBy=relevance&search=${encodeURIComponent(itemText)}`;
+        } else {
+          url = `https://www.google.com/search?q=${encodeURIComponent(itemText + " practice problems")}`;
+        }
+        
+        window.open(url, "_blank");
+        return;
+      }
+
+      const resourceSectionButton = event.target.closest("[data-resource-topic]");
+      if (resourceSectionButton) {
+        const category = state.activeCategory;
+        const section = resourceSectionButton.dataset.resourceTopic;
+        const url = RESOURCE_URLS[category]?.[section] || RESOURCE_URLS[category]?.["_default"];
+        if (url) {
+          window.open(url, "_blank");
+        }
+        return;
+      }
+
+      const categoryResourceButton = event.target.closest("[data-resource-category]");
+      if (categoryResourceButton) {
+        const category = categoryResourceButton.dataset.resourceCategory;
+        const url = RESOURCE_URLS[category]?.["_default"];
+        if (url) {
+          window.open(url, "_blank");
+        }
+      }
+    });
+
+    document.getElementById("app").addEventListener("input", (event) => {
+      const searchInput = event.target.closest("[data-search-input]");
+      if (searchInput) {
+        state.search = searchInput.value;
+        saveState();
+        renderApp();
+        return;
+      }
+
+      const notesInput = event.target.closest("[data-notes-input]");
+      if (notesInput) {
+        state.notes[state.activeCategory] = notesInput.value;
+        saveState();
+      }
+    });
+
+    ensureValidCategory();
+    saveState();
+    renderApp();
+  </script>
+</body>
+</html>
